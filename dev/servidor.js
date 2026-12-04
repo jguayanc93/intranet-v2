@@ -164,6 +164,10 @@ const quienVenderSim = require("./simulador-quienvender");
 const listaPreciosSim = require("./simulador-listaprecios");
 /* Pasar una cotizacion a pedido (grupos 20 y 25, desde el 18/11). Tambien pone sus cotizaciones en /lista/cotisxdia. */
 const cotiPedidoSim = require("./simulador-coti-pedido");
+/* Programador (grupos 20 y 25, desde el 02/12): programar facturas y seguirlas en el almacen. */
+const programadorSim = require("./simulador-programador");
+/* El almacen de la demo avanza solo: un paso de algun documento en curso cada 20 segundos, al pedir el seguimiento. */
+let ultimoPasoAlmacen = 0;
 
 let USUARIO = null;
 
@@ -173,6 +177,11 @@ function entrar(cuenta) {
     ajusteSim.reiniciar();
     directoSim.reiniciar();
     cotiPedidoSim.reiniciar();
+    programadorSim.reiniciar();
+    /* En bdnava08 el grupo 25 casi no tiene facturas, pero en la demo se le dan las mismas que al 20 para ver la
+       pantalla con datos. La lista vacia del 25 ya la cubre probar-programador.js. */
+    programadorSim.estado.vacio25 = false;
+    ultimoPasoAlmacen = Date.now();
     /* Cada ingreso deja las sugerencias del dia como al empezar: la primera vez que abra el modulo, se calculan. */
     quienVenderSim.reiniciar();
     quienVenderSim.usar(p.codven);
@@ -190,7 +199,7 @@ const MODULOS = {
     promocion:   "Aplicar y quitar promociones",
     cuota:       "Registro y avance de tu cuota mensual",
     listas:      "Listados de cotizaciones, pedidos, facturas y clientes",
-    programador: "Programación de entregas en almacén",
+    programador: "Manda tus facturas y boletas al almacen y sigue en que van",     // texto del 02/12 (docs/programador.md)
     reporte:     "Reportes de marcas, stock, tiempo y precios",
     marcas:      "Elige y administra tus marcas del mes",
     cobertura:   "Revisa a que clientes se les vendio cada marca en el mes",
@@ -208,10 +217,11 @@ const MODULOS = {
 };
 
 /* Lo que recibe cada grupo en el menu (docs/marcas-grupo25.md, secc. 4: el 21/10 el backend lo fijo).
-   El grupo 25 recibe EXACTAMENTE estos siete, jefatura y especialista por igual: ni factura, ni promocion,
-   ni programador, ni pedido ni listas. El grupo 20, todo lo suyo mas Ajustes, pero no lo que es solo del 25:
-   las marcas del mes, los reportes por marca, la cobertura y el vendedor del mes (este ultimo, desde el 22/10). */
-const MENU_GRUPO_25 = ["marcas", "cuota", "reporte", "cobertura", "ajuste", "vendedormes", "cotizacion"];
+   El grupo 25 recibe EXACTAMENTE estos ocho, jefatura y especialista por igual: ni factura, ni promocion,
+   ni pedido ni listas. `programador` es del 02/12 (docs/programador.md, seccion 2): sus listas salen casi
+   siempre vacias, porque factura a nombre del vendedor del grupo 20. El grupo 20, todo lo suyo mas Ajustes, pero
+   no lo que es solo del 25: las marcas del mes, los reportes por marca, la cobertura y el vendedor del mes. */
+const MENU_GRUPO_25 = ["marcas", "cuota", "reporte", "cobertura", "ajuste", "vendedormes", "cotizacion", "programador"];
 const SOLO_GRUPO_25 = ["marcas", "reporte", "cobertura", "vendedormes"];
 const esGrupo25 = (rol) => rol === "ESPECIALISTA" || rol === "JEFATURA";
 
@@ -245,8 +255,8 @@ const ACCESOS = {
     "/v1/factura":     ["despacho", "transporte", "atencion", "direccion", "vendedor", "observacion", "orden"],
     "/v1/promocion":   ["update", "delete cotizacion", "delete pedido"],
     "/v1/cuota":       ["crear", "leer"],
-    "/v1/lista":       ["cotizacion", "pedido", "factura", "clientes"],
-    "/v1/programador": ["entregar", "retirar"]
+    "/v1/lista":       ["cotizacion", "pedido", "factura", "clientes"]
+    /* /v1/programador lo responde dev/simulador-programador.js: {"accesos":[...]}, vacio para el grupo 34. */
 };
 
 // El backend real devuelve un JSON cuyo contenido es un string JSON.
@@ -581,6 +591,35 @@ http.createServer((pet, res) => {
        009-00969917 tiene una sola direccion, 098-00000058 (soles) falla la primera vez con 500, 059 no tiene
        direcciones, 057 esta en ajuste, 009-00971087 sin aprobar; por numero, 098-00000050 (convertida) y
        009-00970100 (anulada). */
+
+    /* Programador (docs/programador.md). Ver dev/simulador-programador.js. `/v1/programador` va como siempre, texto con JSON
+       adentro; las tres rutas nuevas, JSON normal. El grupo 25 ve sus listas vacias (factura a nombre del grupo 20). */
+    if (ruta === "/v1/programador") {
+        return responder(res, programadorSim.accesos());
+    }
+    if (ruta === "/v1/programador/pendientes" || ruta === "/v1/programador/seguimiento") {
+        const q = new URL(pet.url, "http://x").searchParams;
+        const consulta = q.has("fecha") ? { fecha: q.get("fecha") } : {};
+        let paso = null;
+        if (ruta.endsWith("/seguimiento") && Date.now() - ultimoPasoAlmacen >= 20000) {
+            ultimoPasoAlmacen = Date.now();
+            paso = programadorSim.avanzarAlguno();
+        }
+        const r = ruta.endsWith("/pendientes") ? programadorSim.pendientes(consulta) : programadorSim.seguimiento(consulta);
+        console.log("      " + ruta.slice(4) + (consulta.fecha ? " " + consulta.fecha : "") + ": " + r.status +
+                    (r.cuerpo.status && r.cuerpo.status !== "ok" ? " " + r.cuerpo.status : "") +
+                    (r.cuerpo.data ? " (" + r.cuerpo.data.length + ")" : "") + (paso ? " · el almacen movio " + paso : ""));
+        return responderPlano(res, r.cuerpo, r.status);
+    }
+    if (ruta === "/v1/programador/entregar") {
+        return conCuerpo(pet, (d) => {
+            const r = programadorSim.entregar(d);
+            console.log("      programador/entregar " + (d.documento || "") + ": " + r.status +
+                        (r.cuerpo.status && r.cuerpo.status !== "ok" ? " " + r.cuerpo.status : ""));
+            responderPlano(res, r.cuerpo, r.status);
+        });
+    }
+
     const RUTAS_COTI_PEDIDO = {
         "/v1/cotizacion/pedido/opciones": cotiPedidoSim.opciones,
         "/v1/cotizacion/pedido/transportista": cotiPedidoSim.transportista,
