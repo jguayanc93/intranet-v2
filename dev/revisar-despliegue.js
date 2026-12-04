@@ -24,9 +24,9 @@ const { execSync } = require("child_process");
 const RAIZ = path.resolve(__dirname, "..");
 
 /* Lo que ya estaba mal antes y que no se arregla aqui. Cada uno con su motivo: si se arregla, se quita de esta lista. */
-const CONOCIDOS = [
-    "programador/programador_entregar.html → ./js/funciones/factura_buscar.js no existe"      // el modulo Programador esta desactivado (`existe: false` en el catalogo)
-];
+/* El unico que habia, `programador_entregar.html` pidiendo un `./js/funciones/factura_buscar.js` que no existe, se fue el
+   02/12/2026 con la pantalla nueva del programador. */
+const CONOCIDOS = [];
 
 const git = (args) => execSync("git " + args, { cwd: RAIZ, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n").filter(Boolean);
 

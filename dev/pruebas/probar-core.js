@@ -228,6 +228,15 @@ ok("el menu completo del grupo 25: vendedormes va despues de cobertura",
    CDK.catalogo.ordenar(["vendedormes", "cobertura", "reporte", "cuota", "ajuste", "marcas", "cotizacion"]),
    ["cotizacion", "marcas", "ajuste", "cuota", "reporte", "cobertura", "vendedormes"]);
 
+/* programador (grupos 20 y 25, desde el 02/12): el 25 lo recibe tambien. Con su prioridad de siempre (7) va despues de
+   cuota, asi que los cuatro de la barra de abajo de un movil no cambian y el programador queda en «Mas». */
+ok("el menu del grupo 25 con programador: los cuatro primeros no cambian",
+   CDK.catalogo.ordenar(["vendedormes", "cobertura", "reporte", "cuota", "ajuste", "marcas", "cotizacion", "programador"]),
+   ["cotizacion", "marcas", "ajuste", "cuota", "programador", "reporte", "cobertura", "vendedormes"]);
+ok("sus dos accesos van a la misma pagina; el de seguimiento, a su pestaña",
+   ["entregar", "seguimiento", "retirar"].map((k) => { const a = CDK.catalogo.acceso("programador", k); return a && a.href; }),
+   ["/demo1/programador/programador_entregar.html", "/demo1/programador/programador_entregar.html?ver=almacen", null]);
+
 /* === Formato ===================================================== */
 console.log("\n— formato —");
 const f = CDK.formato;

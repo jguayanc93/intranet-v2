@@ -69,8 +69,8 @@ lista.
 | cualquier otro | Especialista ya registrado. Con `TIPO=JEFATURA node dev/servidor.js`, jefatura. |
 
 El menú de la demo depende del grupo, como en el backend (desde el 21/10): el 25 recibe **exactamente**
-`marcas`, `cuota`, `reporte`, `cobertura`, `ajuste`, `vendedormes` y `cotizacion` —ni factura, ni promoción, ni
-programador, ni pedido ni listas—, y el 20 recibe lo suyo más `ajuste`, pero no lo que es solo del 25 (`marcas`,
+`marcas`, `cuota`, `reporte`, `cobertura`, `ajuste`, `vendedormes`, `cotizacion` y, desde el 02/12, `programador` —ni
+factura, ni promoción, ni pedido ni listas—, y el 20 recibe lo suyo más `ajuste`, pero no lo que es solo del 25 (`marcas`,
 `reporte`, `cobertura`, `vendedormes`). La tarjeta de **Ajustes** lleva un numerito rojo con lo que espera respuesta (`ajustesPendientes`
 de `/vendedor`) que baja al responder.
 
@@ -187,12 +187,16 @@ Cosas identificadas y aún sin resolver, para que no se descubran por sorpresa:
   emite con `Domain=.compudiskett.com.pe`, depende de cookies de terceros y el
   endurecimiento de los navegadores puede dejar la intranet sin sesión.
 - **Los listados no paginan.** Se renderizan todos los registros de golpe.
-- **Queda un módulo sin migrar al núcleo:** `programador/` está **en pausa a propósito**: su
-  única acción queda para más adelante, así que el hub no la enlaza. Lo que hay que saber
-  antes de retomarla está en [docs/programador.md](docs/programador.md).
+- **El programador (grupos 20 y 25, 02/12) está construido y falta recorrerlo contra bdnava08.** Era el último módulo
+  sin migrar al núcleo. `programador/programador_entregar.html`, una página con dos pestañas: **«Por programar»** (las
+  facturas y boletas de un día, de los últimos 15, que el almacén todavía no atendió; se confirma antes de mandarlas,
+  porque desde la intranet no se cancela) y **«En el almacén»** (en qué paso va cada una, con una barra de 5 o 7 pasos;
+  no se actualiza sola: el vendedor toca «Actualizar», y entonces avisa si una terminó o la retiraron). El grupo 25
+  también lo recibe, aunque sus listas salgan casi siempre vacías. Contrato: [docs/programador.md](docs/programador.md);
+  respuesta: [docs/respuesta-programador.md](docs/respuesta-programador.md). **Sale primero el backend**, el mismo día.
 
-  `cotizacion/`, `lista/`, `pedido/`, `factura/`, `promocion/`, `cuota/`, `marcas.html` y
-  `reporte.html` ya usan el núcleo.
+  Ya usan el núcleo todos los módulos: `cotizacion/`, `lista/`, `pedido/`, `factura/`, `promocion/`, `cuota/`,
+  `programador/`, `marcas.html` y `reporte.html`.
 
 - **Del grupo 25 el backend declara pendiente una cosa** y no está construida a propósito:
   los menús distintos por tipo (jefatura y especialista reciben hoy el mismo). Las siete dudas

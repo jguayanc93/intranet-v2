@@ -170,13 +170,17 @@ Cosas que el frontend no puede resolver solo. Se archivan cuando se respondan.
   nombra las tablas de cotización en sus consultas, así que hoy no se puede. El backend dice
   que construirlo no es grande; le contestamos en qué estados debería permitirse. Está en
   [respuesta-promocion.md](respuesta-promocion.md).
-- **[programador.md](programador.md)** — **Sin prisa**: la única acción del módulo queda
-  para más adelante, así que esto es para cuando se retome. Lo que habrá que preguntar
-  entonces es qué hay en dos de las posiciones que la pantalla pinta, `[2]` como título y
-  `[3]` sin etiqueta. Deja escritos cuatro hallazgos antes de que se olviden: el campo de
-  número y su botón **no tienen listener**, el límite de fechas se descarta en silencio
-  nueve meses al año por un cero que falta, al programar sin elegir fecha se manda
-  `2026-10-6`, y un día tranquilo se ve igual que un fallo de red.
+- **[programador.md](programador.md)** — **El programador, de nuevo** (grupos 20 y 25, 02/12/2026), escrito por el
+  backend: **programar** facturas y boletas al almacén (`pendientes` de un día, de los últimos 15, y `entregar`) y
+  **seguirlas** por sus etapas (`seguimiento`: ventanilla 5 pasos, Lima y provincia 7, `RETIRADO` aparte, refresco cada
+  30 s y `503 almacen ocupado`). JSON normal, rechazos en un orden fijo, y el grupo 25 lo recibe también. Reemplaza
+  a nuestra nota de la pantalla vieja (en el historial de git), que preguntaba por posiciones sin documentar.
+- **[respuesta-programador.md](respuesta-programador.md)** — Para el backend: **construido**. Una página con dos
+  pestañas, «Por programar» y «En el almacén»; se confirma antes de programar; las zonas y lo que no tiene ubicación;
+  qué hace cada rechazo; la barra de pasos y los avisos al cerrarse. **No refresca solo**, aunque su contrato lo
+  proponía cada 30 s: el vendedor toca «Actualizar». Dos preguntas que no bloquean
+  (ver las pendientes de los 15 días de una vez; qué cuenta `resumen` con `fecha`), el recorrido en bdnava08 y la
+  salida: **primero el backend**, porque la pantalla nueva con el backend viejo da `404`.
 - **La lista de almacenes destino.** El backend dice que para pedido valen «`01`, `08`,
   `15`, `16`, entre otros». Ese «entre otros» deja el desplegable sin lista cerrada, así
   que hoy ofrece solo `01` y `08` — lo que venimos arrastrando sin confirmar desde la

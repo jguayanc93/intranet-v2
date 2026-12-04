@@ -447,3 +447,57 @@ git push origin main
   - `lista_dia.js` vuelve a su versión anterior; las opciones nuevas eran opcionales, así que Ver, Modificar y Eliminar no cambian.
 - Fuera de Cotización no toca nada: una página y un script nuevos, `lista_dia.js`, `cambio_almacen.js` y su página, `campos.js`,
   `buscar_cliente_part2.js`, `modificar_cotizacion.js`, `ver_cotizacion.js`, una línea del catálogo, `dev/` y los documentos.
+
+## 10 · Lo que suma el programador (grupos 20 y 25, 02/12/2026)
+
+Va en **su propio merge** (rama `programador`), encima de pasar a pedido, y se puede deshacer por separado. El contrato es
+[programador.md](programador.md), escrito por el backend; lo que hicimos, las dos preguntas y el recorrido por bdnava08, en
+[respuesta-programador.md](respuesta-programador.md).
+
+| el frontend llama | para qué |
+|---|---|
+| `GET /v1/programador` de los grupos 20 y 25 con `entregar` y `seguimiento` | las dos tarjetas del hub, «Por programar» y «En el almacén», que abren la misma página en una pestaña u otra |
+| `GET /v1/programador/pendientes?fecha=` | las facturas y boletas de un día, de los últimos 15, que el almacén todavía no atendió |
+| `POST /v1/programador/entregar` | mandar una al almacén: **entra en la cola de verdad** y desde la intranet no se cancela; por eso se confirma antes |
+| `GET /v1/programador/seguimiento?fecha=` | en qué paso va cada una (últimos 16 días). **No se refresca sola**: se lee al abrir, al cambiar de día, tras programar y con «Actualizar» |
+
+- El grupo 34 (y cualquier otro) recibe `403 sin permiso`: el programador no sale en su menú y la página, abierta a mano, lo dice.
+- El grupo 25 recibe `programador` en su menú. Va después de Cuota, así que **la barra de abajo del móvil no cambia** y queda en «Más».
+- Ya no se llaman `/programador/despacho`, `/despachoxdia` ni `/programar`; se borró `js/funciones/factura_programar.js`.
+
+**Sale el mismo día, pero primero el backend.** Aquí el orden sí importa:
+
+- **Si el backend sube antes**, no se rompe nada:
+  - El grupo 20 sigue viendo lo de siempre en el hub del programador: *«Este módulo todavía no se opera desde la intranet.
+    Está previsto.»* En el catálogo de producción `entregar` está `existe: false`, y `seguimiento` no lo conoce: el hub lo
+    ignora con un aviso en la consola (comprobado en `core/cdk-catalogo.js` y `core/cdk-hub.js` de `270ed43`).
+  - El grupo 25 ve el módulo nuevo en su menú, con esa misma frase.
+- **Si el frontend sube antes**, «Por programar» abre la pantalla nueva y `pendientes` da `404` con el backend anterior: el
+  vendedor ve un error. **Por eso el frontend sube después del backend.**
+
+**El recorrido**, con la sección 5 de [respuesta-programador.md](respuesta-programador.md):
+- Usuarios V0345 (lista, vacía, fuera de rango, seguimiento grande), V0334 (los rechazos a mano), V0346 (1 de 2 zonas), V0251
+  (terminado en M&M), V0229 (el filtro por día); uno del 25 (listas vacías) y uno del 34 (sin permiso).
+- **Programar de verdad se coordina con el backend antes**: la factura entra en la cola del almacén de bdnava08.
+- Los datos de bdnava08 caducan: la lista con facturas servía **hasta el 02/12** (después hace falta otra copia del ERP o
+  facturas nuevas de prueba) y el seguimiento se ve **hasta el 12/12** (lo del 27/11, hasta el 13/12).
+
+### Volver atrás del programador
+
+Entra en `main` con **su propio commit de merge** («Grupos 20 y 25: programador»), encima de pasar a pedido, y **es lo primero
+que se deshace**:
+
+```
+git log --merges -3 --format="%h %s"     # el de arriba es el del programador
+git revert -m 1 <hash del merge del programador>
+git push origin main
+```
+
+- La etiqueta **`pre-programador`** marca lo que había justo antes (el merge de pasar a pedido, `270ed43`).
+- **No hace falta que el backend quite nada antes**: con el frontend anterior, los grupos 20 y 25 vuelven a ver «Este módulo todavía no
+  se opera desde la intranet» y `seguimiento` se ignora. Las facturas ya programadas siguen en la cola del almacén, que es lo normal.
+- Al deshacerlo vuelven la pantalla vieja (sin enlace desde el hub), `factura_programar.js` y el problema conocido de
+  `dev/revisar-despliegue.js` (`factura_buscar.js` que no existe). Ninguno se usa.
+- Fuera del programador no toca nada: su página y su hub, un script nuevo (`js/programador/programador.js`), la entrada del
+  catálogo (que ahora admite `consulta` en un acceso), unas reglas nuevas de `core/cdk-shell.css` (`.cdk-etapas`,
+  `.cdk-aviso--bien`), `dev/` y los documentos.

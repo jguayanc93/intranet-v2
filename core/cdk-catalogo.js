@@ -212,20 +212,12 @@
             prioridad: 7,
             carpeta: "programador",
             accesos: {
-                /* Las tres estan `existe:false` a proposito y el modulo se
-                   queda sin accion operable. No es deuda escondida: entregar
-                   se deja para mas adelante por decision de negocio, y las
-                   otras dos nunca se construyeron —la de retirar era un
-                   archivo de doce lineas con un "uppsi" dentro—.
-
-                   La pantalla vieja de entregar sigue en el repositorio pero
-                   no se enlaza desde aqui. Lo que hay que saber antes de
-                   montarla esta en docs/programador.md: dos de las posiciones
-                   que pinta no estan documentadas, y el limite de fechas no
-                   se aplica nueve meses al año. */
-                "entregar":    { pagina: "programador_entregar",    etiqueta: "Entrega",    descripcion: "Programar para despacho en almacén", existe: false },
-                "retirar":     { pagina: "programador_retirar",     etiqueta: "Retira",     descripcion: "Retirar del despacho en almacén", existe: false },
-                "reprogramar": { pagina: "programador_reprogramar", etiqueta: "Reprograma", descripcion: "Cambiar el día de despacho", existe: false }
+                /* Grupos 20 y 25, desde el 02/12/2026 (docs/programador.md). Una sola pantalla con dos
+                   pestañas, una por acceso; `consulta` abre la del almacén, así el hub pinta dos tarjetas.
+                   `retirar` y `reprogramar` ya no existen: desde la intranet no se cancela ni se reprograma,
+                   eso lo hace el almacén. */
+                "entregar":    { pagina: "programador_entregar", etiqueta: "Por programar", descripcion: "Manda tus facturas y boletas al almacén" },
+                "seguimiento": { pagina: "programador_entregar", consulta: "?ver=almacen", etiqueta: "En el almacén", descripcion: "Sigue en qué paso van dentro del almacén" }
             }
         },
 
@@ -508,7 +500,7 @@
                 descripcion: acc.descripcion,
                 existe: acc.existe !== false,
                 oculto: acc.oculto === true,
-                href: acc.existe === false ? null : CDK.rutas.app(carpeta + "/" + acc.pagina + ".html")
+                href: acc.existe === false ? null : CDK.rutas.app(carpeta + "/" + acc.pagina + ".html") + (acc.consulta || "")
             };
         },
 

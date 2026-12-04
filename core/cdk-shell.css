@@ -1887,6 +1887,31 @@ select.cdk-entrada { padding-right: 8px; }
 .cdk-pestanas--cortas .cdk-pestana { min-height: 36px; padding: 0 11px; font-size: 13px; }
 
 /* ---------------------------------------------------------------------
+   Programador (02/12/2026): la barra de pasos del almacén.
+
+   Una raya por paso, sin rótulos: ventanilla tiene 5 y Lima y provincia, 7,
+   y en un móvil no caben siete nombres. El paso se dice en texto debajo
+   («Paso 3 de 7 · Se está armando el pedido») y en el aria-label de la barra:
+   el color solo acompaña.
+   --------------------------------------------------------------------- */
+.cdk-etapas { display: flex; gap: 4px; margin: 10px 0 6px; padding: 0; list-style: none; }
+.cdk-etapas__paso { flex: 1; height: 6px; border-radius: 3px; background: var(--cdk-borde); }
+.cdk-etapas__paso--hecho { background: var(--cdk-exito); }
+.cdk-etapas__paso--actual { background: var(--cdk-primario); }
+.cdk-etapas__texto { margin: 0; font-size: 13px; color: var(--cdk-texto); }
+.cdk-etapas__texto--terminado { color: var(--cdk-exito); font-weight: 600; }
+.cdk-etapas__texto--retirado { margin-top: 8px; color: var(--cdk-error); font-weight: 600; }
+.cdk-etapas__horas { margin-top: 6px; font-size: 12px; color: var(--cdk-texto-suave); }
+.cdk-etapas__horas summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; }
+.cdk-etapas__horas ul { margin: 2px 0 0; padding-left: 18px; }
+
+/* Lo cerrado (terminado o retirado) se ve, pero detrás de lo que está en curso. */
+.cdk-articulos--atenuados .cdk-articulo { opacity: .85; }
+
+/* Un aviso de que algo salió bien (el vendedor acaba de programar). */
+.cdk-aviso--bien { border-left-color: var(--cdk-exito); background: #ecfdf5; }
+
+/* ---------------------------------------------------------------------
    Modo oscuro — opt-in con <html data-tema="oscuro">.
 
    NO se engancha a prefers-color-scheme todavia. Hoy solo main.html e
