@@ -1,64 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
-    <title>programar</title>
+    <meta name="description" content="Programador - CDK Sistema de Gestión de Ventas">
+    <link rel="stylesheet" href="/core/cdk-shell.css">
+    <title>CDK · Programador</title>
 </head>
-<body>
-    <div class="mt-6">
-        <a href="/main.html" class="flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white shadow-xs hover:bg-indigo-700">MENU</a>
-    </div>
-    <h2>seccion para programar mis documentos</h2>
-    <div>
-        <p>ingrese numero de documento</p>
-        <br>
-        <input type="search" id="ndoc">
-        <button type="button" id="revisar-doc">programar</button>
-    </div>
-    <div id="insertar">
-        <input type="date" id="fecha-escojido">
-    </div>
-    
-    <!-- <div>
-        <h2>contenedor especial de elementos creados</h2>
-        <div id="contenedor"></div>
-        <div id="contenedor-minutos"></div>
-    </div> -->
-    <!--diseño de prueba para el despacho de facturas-->
-    <div>
-        <div class="px-4 sm:px-0">
-          <h3 class="text-base/7 font-semibold text-gray-900">Programador Despacho</h3>
-          <p class="mt-1 max-w-2xl text-sm/6 text-gray-500">Lista de facturas para programar.</p>
-        </div>
-        <div id="lfpp" class="mt-6 border-t border-gray-100">
-          <!-- <dl class="divide-y divide-gray-100">
-            <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-              <dt class="text-sm/6 font-medium text-gray-900">Full name</dt>
-              <dd class="mt-1 text-sm/6 text-gray-700 sm:col-span-2 sm:mt-0">Margot Foster</dd>
-            </div>
-          </dl> -->
-        </div>
-      </div>
-      
 
-    <script src="/caminos/rutas.js"></script>
-    <script src="/js/funciones/factura_programar.js"></script>
-    <script>
-        let fechita=document.getElementById("fecha-escojido");
-        let fecha = new Date();
-        let año=fecha.getFullYear();
-        let mes=fecha.getMonth()+1;
-        let dia=fecha.getDate();
-        // if(mes<10) mes="0"+mes;
-        let dia_max=dia+2;
-        let dia_min=dia-2;
-        let formato_min=año+"-"+mes+"-"+dia_min;
-        let formato_max=año+"-"+mes+"-"+dia_max;
-        fechita.setAttribute("min",formato_min);
-        fechita.setAttribute("max",formato_max);
-    </script>
-    <!-- <script src="./js/funciones/factura_buscar.js"></script> -->
+<!-- Contrato: docs/programador.md (02/12/2026). Dos pestañas: «Por programar» (acceso `entregar`) y
+     «En el almacén» (acceso `seguimiento`). Cada una se muestra solo si llega su acceso. -->
+<body data-modulo="programador" data-titulo="Programador">
+
+<div class="cdk-pagina">
+    <header class="cdk-cabecera">
+        <h1 class="cdk-cabecera__titulo">Programador</h1>
+        <p class="cdk-cabecera__sub">Manda tus facturas y boletas al almacén y sigue en qué van.</p>
+    </header>
+
+    <ul class="cdk-pestanas" id="pestanas" role="tablist" aria-label="Programador">
+        <li><button type="button" class="cdk-pestana hidden" id="pestana-programar" role="tab"
+                    aria-controls="seccion-programar" aria-selected="false">Por programar</button></li>
+        <li><button type="button" class="cdk-pestana hidden" id="pestana-almacen" role="tab"
+                    aria-controls="seccion-almacen" aria-selected="false">En el almacén<span id="contador-almacen"></span></button></li>
+    </ul>
+
+    <div id="sin-permiso"></div>
+
+    <!-- Por programar: las facturas y boletas de un día que el almacén todavía no atendió. -->
+    <section class="cdk-seccion hidden" id="seccion-programar" role="tabpanel" aria-labelledby="pestana-programar">
+        <div class="cdk-campo">
+            <label class="cdk-campo__etiqueta" for="dia">Día de emisión</label>
+            <input type="date" id="dia" class="cdk-entrada" style="max-width:220px">
+            <p class="cdk-campo__ayuda" id="dia-rango">Se pueden programar las de los últimos 15 días.</p>
+            <p class="cdk-campo__error hidden" id="error-dia" role="alert"></p>
+        </div>
+
+        <div id="programado-ok" aria-live="polite"></div>
+        <div id="lista-pendientes"></div>
+    </section>
+
+    <!-- En el almacén: lo ya programado y en qué paso va. No se actualiza solo: el vendedor toca «Actualizar». -->
+    <section class="cdk-seccion hidden" id="seccion-almacen" role="tabpanel" aria-labelledby="pestana-almacen">
+        <div class="cdk-campo">
+            <label class="cdk-campo__etiqueta" for="dia-almacen">Programadas el día</label>
+            <div class="cdk-acciones-fila">
+                <input type="date" id="dia-almacen" class="cdk-entrada" style="max-width:220px">
+                <button type="button" id="btn-todos" class="cdk-boton cdk-boton--suave">Todos los días</button>
+            </div>
+            <p class="cdk-campo__ayuda" id="almacen-rango">Sin día, todo lo que programaste en los últimos 16 días.</p>
+        </div>
+
+        <div class="cdk-acciones-fila" style="align-items:center;margin:0 0 12px">
+            <button type="button" id="btn-actualizar" class="cdk-boton cdk-boton--suave">Actualizar</button>
+            <p class="cdk-pista" id="almacen-actualizado" aria-live="polite" style="margin:0"></p>
+        </div>
+        <div id="lista-curso"></div>
+        <div id="cerrados"></div>
+    </section>
+</div>
+
+<!-- ===== BLOQUE CORE: orden obligatorio ===== -->
+<script src="/core/cdk.js"></script>
+<script src="/core/cdk-rutas.js"></script>
+<script src="/core/cdk-http.js"></script>
+<script src="/core/cdk-sesion.js"></script>
+<script src="/core/cdk-catalogo.js"></script>
+<script src="/core/cdk-permisos.js"></script>
+<script src="/core/cdk-ui.js"></script>
+<script src="/core/cdk-formato.js"></script>
+<script src="/core/cdk-shell.js"></script>
+
+<script src="/js/programador/programador.js"></script>
 </body>
 </html>
